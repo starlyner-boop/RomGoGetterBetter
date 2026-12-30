@@ -66,18 +66,22 @@ MAX_PARALLEL  = 3
 MAX_RETRIES   = 3
 STUCK_TIMEOUT = 60
 
+# Folder holding the settings files and aria2c.exe: next to the .exe when frozen
+# (PyInstaller), next to the script otherwise.
+APP_DIR       = os.path.dirname(os.path.abspath(
+    sys.executable if getattr(sys, 'frozen', False) else __file__))
 APP_NAME      = 'RomGoGetter'
-APP_VER       = 'v0.17'
+APP_VER       = 'v0.18'
 SETTINGS_FILE = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
+    APP_DIR,
     f'{APP_NAME}_settings.json'
 )
 GROUPS_FILE     = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
+    APP_DIR,
     f'{APP_NAME}_groups.json'
 )
 DAT_GROUPS_FILE = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
+    APP_DIR,
     f'{APP_NAME}_dat_groups.json'
 )
 
@@ -783,7 +787,7 @@ def make_subset_torrent(torrent_data: bytes, selected_filenames: set) -> bytes:
 
 def find_aria2c() -> str | None:
     """Find aria2c.exe — bundled next to the .pyw, or on PATH."""
-    bundled = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'aria2c.exe')
+    bundled = os.path.join(APP_DIR, 'aria2c.exe')
     if os.path.exists(bundled):
         return bundled
     import shutil
@@ -5614,7 +5618,9 @@ class App:
             try: proc.kill()
             except: pass
         import subprocess
-        subprocess.Popen([sys.executable] + sys.argv,
+        # When frozen, sys.argv[0] is already the executable
+        args = sys.argv[1:] if getattr(sys, 'frozen', False) else sys.argv
+        subprocess.Popen([sys.executable] + args,
                          creationflags=0x08000000 if os.name == 'nt' else 0)
         self.root.destroy()
         os._exit(0)
