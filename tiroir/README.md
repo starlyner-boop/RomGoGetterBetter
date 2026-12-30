@@ -1,11 +1,13 @@
 # Tiroir
 
-Application Windows pour trier une collection de jeux et récupérer ceux que l'on choisit.
-Un seul `Tiroir.exe`, sans installation. Elle s'ouvre dans une fenêtre Edge, ou dans le navigateur par défaut.
+Application Windows native, en Rust, pour trier une collection de jeux et récupérer ceux que l'on choisit.
+Un seul `Tiroir.exe`, sans installation.
 
 Réécriture complète, inspirée de [RomGoGetter](https://github.com/shokoe/RomGoGetter) de Shoko (licence MIT).
 Elle relit et enregistre les mêmes fichiers `RomGoGetter_groups.json` et `RomGoGetter_dat_groups.json`,
 et reprend au premier lancement la destination et les clés de `RomGoGetter_settings.json`.
+
+Un clic droit sur un groupe donne ses réglages : nom, sources, destination, langue, sous-dossiers et affichage.
 
 ## Sources
 
@@ -19,10 +21,10 @@ N'utilisez Tiroir que pour des jeux que vous avez le droit de copier.
 
 ## Compiler
 
-    go test ./...
-    go-winres simply --icon icon.png --manifest gui --product-name Tiroir --file-description Tiroir --product-version 1.0.0 --file-version 1.0.0
-    GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o Tiroir.exe .
+    cargo test
+    cargo build --release
 
-`go-winres` s'installe avec `go install github.com/tc-hib/go-winres@latest`.
+Depuis Linux, pour Windows : `rustup target add x86_64-pc-windows-gnu`, le paquet `gcc-mingw-w64-x86-64`,
+puis `cargo build --release --target x86_64-pc-windows-gnu`.
 
-Options : `-data DOSSIER`, `-port N`, `-no-open`.
+Option : `--data DOSSIER` pour choisir où sont les groupes et les réglages.
