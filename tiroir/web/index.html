@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="{{token}}">
+<title>Tiroir</title>
+<link rel="icon" href="/web/icon.svg">
+<link rel="stylesheet" href="/web/app.css">
+</head>
+<body>
+<aside>
+  <h1><img src="/web/icon.svg" alt="" width="26" height="26">Tiroir</h1>
+  <nav id="groups" aria-label="Groupes"></nav>
+  <div class="aside-foot">
+    <button id="new-group" class="wide">Nouveau groupe</button>
+    <button id="open-settings" class="wide quiet">Réglages</button>
+  </div>
+</aside>
+
+<main>
+  <header>
+    <div class="head-text">
+      <h2 id="title"></h2>
+      <p id="subtitle"></p>
+    </div>
+    <button id="edit-group" class="quiet">Modifier</button>
+    <button id="rescan">Relire</button>
+  </header>
+
+  <div id="problems" hidden></div>
+
+  <div id="filters" hidden>
+    <input id="search" type="search" placeholder="Chercher un jeu" aria-label="Chercher un jeu">
+    <select id="region" aria-label="Région"></select>
+    <select id="dat" aria-label="Filtrer avec un DAT"></select>
+    <label class="switch"><input id="best" type="checkbox"><span>Une version par jeu</span></label>
+    <label class="switch"><input id="unwanted" type="checkbox"><span>Sans démos ni bêtas</span></label>
+    <label class="switch"><input id="only" type="checkbox"><span>Cochés</span></label>
+  </div>
+
+  <section id="table" hidden>
+    <div class="row head">
+      <input id="all" type="checkbox" aria-label="Tout cocher dans la liste affichée">
+      <button data-sort="name">Jeu</button><button data-sort="region">Région</button><span>Langues</span>
+      <button data-sort="size" class="num">Taille</button>
+    </div>
+    <div id="scroll" tabindex="0" role="listbox" aria-multiselectable="true" aria-label="Jeux">
+      <div id="spacer"><div id="rows"></div></div>
+    </div>
+  </section>
+
+  <section id="empty"></section>
+
+  <section id="queue" hidden aria-label="Téléchargements">
+    <div class="q-head">
+      <div class="q-text"><strong id="q-title"></strong><span id="q-info"></span></div>
+      <button id="q-retry" hidden>Réessayer les échecs</button>
+      <button id="q-pause" class="quiet"></button>
+      <button id="q-cancel" class="quiet">Tout annuler</button>
+      <button id="q-more" class="quiet" aria-expanded="false">Détails</button>
+    </div>
+    <progress id="q-bar" max="1" value="0" aria-label="Avancement total"></progress>
+    <div id="q-list" hidden></div>
+  </section>
+
+  <footer>
+    <div class="dest">
+      <span class="label">Destination</span>
+      <button id="dest" class="link"></button>
+      <button id="open-dest" class="quiet">Ouvrir</button>
+    </div>
+    <div id="count" aria-live="polite"></div>
+    <button id="go" class="primary" disabled></button>
+  </footer>
+</main>
+
+<dialog id="d-group"><form method="dialog">
+  <h3 id="g-heading"></h3>
+  <label>Nom<input id="g-name" autocomplete="off"></label>
+  <label><span id="g-label"></span><textarea id="g-lines" rows="9" spellcheck="false"></textarea></label>
+  <p class="hint" id="g-hint"></p>
+  <p class="error" role="alert"></p>
+  <div class="actions">
+    <button type="button" id="g-delete" class="danger">Supprimer</button>
+    <button type="button" id="g-folder" class="quiet">Ajouter un dossier</button>
+    <span class="grow"></span>
+    <button type="button" data-close class="quiet">Annuler</button>
+    <button type="submit" class="primary">Enregistrer</button>
+  </div>
+</form></dialog>
+
+<dialog id="d-settings"><form method="dialog">
+  <h3>Réglages</h3>
+  <label>Langue préférée<select id="s-lang">
+    <option value="Fr">Français</option><option value="En">Anglais</option><option value="Es">Espagnol</option>
+    <option value="De">Allemand</option><option value="It">Italien</option><option value="Pt">Portugais</option><option value="Ja">Japonais</option>
+  </select></label>
+  <p class="hint">Sert à choisir la version gardée pour chaque jeu. À défaut, l'anglais.</p>
+  <label class="check"><input type="checkbox" id="s-strict">Écarter les jeux sans cette langue ni l'anglais</label>
+  <label class="check"><input type="checkbox" id="s-recursive">Lire aussi les sous-dossiers des dossiers locaux</label>
+  <label class="check"><input type="checkbox" id="s-md5">Contrôler chaque fichier après réception (MD5)</label>
+  <label>Téléchargements simultanés<input id="s-parallel" type="number" min="1" max="10"></label>
+  <fieldset><legend>Listes DAT</legend><div id="s-dats"></div><button type="button" id="new-dat" class="quiet">Ajouter une liste DAT</button></fieldset>
+  <details><summary>Compte archive.org (facultatif)</summary>
+    <p class="hint" id="s-keys"></p>
+    <label>Clé d'accès<input id="s-access" autocomplete="off"></label>
+    <label>Clé secrète<input id="s-secret" type="password" autocomplete="off"></label>
+  </details>
+  <p class="hint" id="s-dir"></p>
+  <p class="error" role="alert"></p>
+  <div class="actions"><span class="grow"></span>
+    <button type="button" data-close class="quiet">Annuler</button>
+    <button type="submit" class="primary">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="d-folder"><form method="dialog">
+  <h3>Choisir un dossier</h3>
+  <div class="path"><button type="button" id="f-up" class="quiet">Remonter</button><input id="f-path" aria-label="Chemin du dossier" spellcheck="false"></div>
+  <div id="f-list"></div>
+  <p class="error" role="alert"></p>
+  <div class="actions">
+    <button type="button" id="f-new" class="quiet">Nouveau dossier</button><span class="grow"></span>
+    <button type="button" data-close class="quiet">Annuler</button>
+    <button type="submit" class="primary">Choisir ce dossier</button>
+  </div>
+</form></dialog>
+
+<div id="toast" role="status" hidden></div>
+<script src="/web/app.js"></script>
+</body>
+</html>
